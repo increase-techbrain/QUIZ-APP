@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -14,24 +15,26 @@ import { useState } from "react";
 interface QuizSetupProps {
   onStart: (
     amount: number,
-    category: number|"coding" | null,
+    category: number | "coding" | null,
     difficulty: "easy" | "medium" | "hard",
   ) => void;
 }
 
-const categories = [
+const categories: {
+  name: string;
+  value: number | "coding";
+  icon: typeof Brain;
+}[] = [
   {
     name: "General Knowledge",
     value: 9,
     icon: Brain,
   },
-
   {
     name: "Coding/Programming",
-    value:"coding",
-    icon: CodeIcon
+    value: "coding",
+    icon: CodeIcon,
   },
-
   {
     name: "Technology",
     value: 18,
@@ -56,15 +59,12 @@ const categories = [
 
 const difficulties = ["easy", "medium", "hard"] as const;
 
-export default function QuizSetup({
-  onStart,
-}: QuizSetupProps) {
+export default function QuizSetup({ onStart }: QuizSetupProps) {
   const [selectedCategory, setSelectedCategory] =
     useState<string>("General Knowledge");
 
   const [selectedDifficulty, setSelectedDifficulty] =
     useState<"easy" | "medium" | "hard">("medium");
-
 
   const [amount, setAmount] = useState<number>(30);
 
@@ -74,10 +74,10 @@ export default function QuizSetup({
 
   function handleStart() {
     if (!selectedCategoryData) return;
-    
+
     onStart(
       amount,
-      selectedCategoryData?.value ?? null,
+      selectedCategoryData.value,
       selectedDifficulty,
     );
   }
@@ -85,8 +85,6 @@ export default function QuizSetup({
   return (
     <section className="min-h-screen bg-[#050b14] px-5 py-32 text-white lg:px-8">
       <div className="mx-auto max-w-5xl">
-
-        
         <div className="mb-12 text-center">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-sky-400">
             Quiz Setup
@@ -97,7 +95,7 @@ export default function QuizSetup({
           </h1>
         </div>
 
-        
+        {/* Category */}
         <div className="mb-10">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">
@@ -226,7 +224,7 @@ export default function QuizSetup({
           </div>
         </div>
 
-        
+        {/* Start Quiz */}
         <button
           type="button"
           onClick={handleStart}
