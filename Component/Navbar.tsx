@@ -17,7 +17,7 @@ export default function Navbar() {
           
           <Link href="/" className="flex items-center ">
            
-             <div className="relative h-15 w-15 overflow-hidden rounded-xl">
+             <div className="relative h-25 w-24 overflow-hidden rounded-xl">
                <Image src="/logo.png"
               
               alt="Quizlylogo"

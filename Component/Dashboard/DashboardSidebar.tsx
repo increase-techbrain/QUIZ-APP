@@ -38,9 +38,9 @@ export default function DashboardSidebar() {
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-white/10 bg-[#080f1c] p-5 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">
-      {/* Logo */}
+    
       <Link
-        href="/dashboard"
+        href="/"
         className="mb-8 flex items-center gap-3"
       >
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400 text-slate-950">

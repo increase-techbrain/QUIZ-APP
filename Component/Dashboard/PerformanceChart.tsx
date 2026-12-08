@@ -75,7 +75,7 @@ export default function PerformanceChart ({
               <span className="h-2 w-2 rounded-full bg-sky-400" />
               Accuracy
             </span>
-            <span>Oldest to newest →</span>
+            <span>Oldest to newest </span>
           </div>
         </>
 

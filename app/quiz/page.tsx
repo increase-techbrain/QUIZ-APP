@@ -17,6 +17,20 @@ import { getCodingQuestion } from "@/lib/getCodigQuestion";
 import { saveQuizResult } from "@/lib/SavaQuizResult";
 import { supabase } from "@/lib/supabase";
 
+function shuffleAnswers(answers: string[]) {
+  const shuffledAnswers = [...answers];
+
+  for (let i = shuffledAnswers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledAnswers[i], shuffledAnswers[j]] = [
+      shuffledAnswers[j],
+      shuffledAnswers[i],
+    ];
+  }
+
+  return shuffledAnswers;
+}
+
 export default function QuizPage() {
   const router = useRouter();
 
@@ -29,6 +43,7 @@ export default function QuizPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [isReviewingAnswer, setIsReviewingAnswer] = useState(false);
   const [userAnswers, setUserAnswers] = useState<UserAnswer[]>([]);
   const [timeLeft, setTimeLeft] = useState(15);
 
@@ -109,9 +124,18 @@ export default function QuizPage() {
         throw new Error("No questions were returned. Please try again.");
       }
 
-      setQuestions(data);
+      setQuestions(
+        data.map((question) => ({
+          ...question,
+          answer_options: shuffleAnswers([
+            question.correct_answer,
+            ...question.incorrect_answers,
+          ]),
+        })),
+      );
       setCurrentQuestion(0);
       setSelectedAnswer(null);
+      setIsReviewingAnswer(false);
       setUserAnswers([]);
       setTimeLeft(15);
       setStatus("playing");
@@ -126,14 +150,14 @@ export default function QuizPage() {
     }
   }
 
-  // Record an answer and move to the next question
+  // Save the current answer and move to the next question
   const goToNextQuestion = useCallback(
-    (answer?: string) => {
+    () => {
       const question = questions[currentQuestion];
 
       if (!question) return;
 
-      const selected = answer ?? selectedAnswer;
+      const selected = selectedAnswer;
 
       const newAnswer: UserAnswer = {
         question: question.question,
@@ -142,7 +166,12 @@ export default function QuizPage() {
         isCorrect: selected === question.correct_answer,
       };
 
-      setUserAnswers((previous) => [...previous, newAnswer]);
+      setUserAnswers((previous) => {
+        const updatedAnswers = [...previous];
+        updatedAnswers[currentQuestion] = newAnswer;
+        return updatedAnswers;
+      });
+      setIsReviewingAnswer(false);
 
       if (currentQuestion === questions.length - 1) {
         setStatus("finished");
@@ -155,15 +184,26 @@ export default function QuizPage() {
     [questions, currentQuestion, selectedAnswer],
   );
 
+  function handlePreviousQuestion() {
+    if (currentQuestion === 0) return;
+
+    const previousAnswer = userAnswers[currentQuestion - 1];
+    setCurrentQuestion((previous) => previous - 1);
+    setSelectedAnswer(
+      previousAnswer?.selectedAnswer === "No answer"
+        ? null
+        : previousAnswer?.selectedAnswer ?? null,
+    );
+    setIsReviewingAnswer(true);
+    setTimeLeft(15);
+  }
+
   // Handle selected answers
   function handleAnswer(answer: string) {
-    if (selectedAnswer !== null) return;
+    if (selectedAnswer !== null && !isReviewingAnswer) return;
 
     setSelectedAnswer(answer);
-
-    setTimeout(() => {
-      goToNextQuestion(answer);
-    }, 400);
+    setIsReviewingAnswer(false);
   }
 
   // Handle timer reaching zero
@@ -179,6 +219,7 @@ export default function QuizPage() {
     setQuestions([]);
     setCurrentQuestion(0);
     setSelectedAnswer(null);
+    setIsReviewingAnswer(false);
     setUserAnswers([]);
     setTimeLeft(15);
     setError(null);
@@ -320,31 +361,14 @@ export default function QuizPage() {
         <ResultScreen
           userAnswers={userAnswers}
           onRetry={handleRetry}
+          savingResult={savingResult}
+          saveMessage={saveMessage}
         />
-
-        {savingResult && (
-          <p className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-white/10 bg-[#101b2b] px-5 py-3 text-sm text-slate-300">
-            Saving your result...
-          </p>
-        )}
-
-        {saveMessage && !savingResult && (
-          <p
-            role="status"
-            className={`fixed bottom-6 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-xl border px-5 py-3 text-center text-sm ${
-              saveMessage.includes("successfully")
-                ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
-                : "border-red-400/20 bg-red-400/10 text-red-300"
-            }`}
-          >
-            {saveMessage}
-          </p>
-        )}
       </div>
     );
   }
 
-  // Active quiz screen
+
   const question = questions[currentQuestion];
 
   return (
@@ -380,11 +404,35 @@ export default function QuizPage() {
         </div>
 
         {question && (
-          <QuizCard
-            question={question}
-            selectedAnswer={selectedAnswer}
-            onAnswer={handleAnswer}
-          />
+          <>
+            <QuizCard
+              question={question}
+              selectedAnswer={selectedAnswer}
+              allowAnswerChange={isReviewingAnswer}
+              onAnswer={handleAnswer}
+            />
+
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={handlePreviousQuestion}
+                disabled={currentQuestion === 0}
+                className="rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-sky-400/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                 Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={goToNextQuestion}
+                className="rounded-xl bg-sky-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-300"
+              >
+                {currentQuestion === questions.length - 1
+                  ? "Finish quiz"
+                  : "Next "}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </main>

@@ -2,7 +2,6 @@
 "use client";
 
 import { UserAnswer } from "@/app/type/quiz";
-import { supabase } from "@/lib/supabase";
 import {
   CheckCircle2,
   RotateCcw,
@@ -10,26 +9,20 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 
 interface ResultScreenProps {
   userAnswers: UserAnswer[];
   onRetry: () => void;
+  savingResult: boolean;
+  saveMessage: string | null;
 }
 
 export default function ResultScreen({
   userAnswers,
   onRetry,
+  savingResult,
+  saveMessage,
 }: ResultScreenProps) {
-  const router = useRouter();
-
-  const [saving, setSaving] = useState(true);
-  const [saveError, setSaveError] = useState("");
-
-  // Prevent saving the same result again during effect re-runs.
-  const hasSaved = useRef(false);
-
   const correctAnswers = userAnswers.filter(
     (answer) => answer.isCorrect,
   ).length;
@@ -42,66 +35,7 @@ export default function ResultScreen({
       ? Math.round((correctAnswers / totalQuestions) * 100)
       : 0;
 
-  const score = correctAnswers * 2;
-
-  useEffect(() => {
-    async function saveQuizResult() {
-      if (hasSaved.current) return;
-
-      hasSaved.current = true;
-
-      try {
-        const { data, error: authError } =
-          await supabase.auth.getUser();
-
-        if (authError || !data.user) {
-          router.replace("/login");
-          return;
-        }
-
-        const user = data.user;
-
-        const playerName =
-          user.user_metadata?.full_name ||
-          user.user_metadata?.name ||
-          user.email ||
-          "Quizly User";
-
-        const { error: saveError } = await supabase
-          .from("Quiz-Results")
-          .insert({
-            user_id: user.id,
-            player_name: playerName,
-            score: score,
-            total_question: totalQuestions,
-            correct_answers: correctAnswers,
-            incorrect_answers: incorrectAnswers,
-            percentage: percentage,
-          });
-
-        if (saveError) {
-          console.error("Quiz result save error:", saveError);
-          setSaveError(saveError.message);
-          return;
-        }
-
-      } catch (err) {
-        console.error("Unexpected error:", err);
-        setSaveError("Something went wrong while saving your result.");
-      } finally {
-        setSaving(false);
-      }
-    }
-
-    saveQuizResult();
-  }, [
-    router,
-    score,
-    totalQuestions,
-    correctAnswers,
-    incorrectAnswers,
-    percentage,
-  ]);
+  const score = correctAnswers * 100;
 
   return (
     <section className="min-h-screen bg-[#050b14] px-5 py-32 text-white lg:px-8">
@@ -124,21 +58,24 @@ export default function ResultScreen({
             Here&apos;s how you performed
           </p>
 
-          {saving && (
+          {savingResult && (
             <p className="mt-4 text-sm text-sky-400">
               Saving your quiz result...
             </p>
           )}
 
-          {!saving && !saveError && (
-            <p className="mt-4 text-sm text-emerald-400">
-              Your quiz result has been saved!
-            </p>
-          )}
-
-          {saveError && (
-            <p role="alert" className="mt-4 text-sm text-red-400">
-              Could not save your result: {saveError}
+          {saveMessage && !savingResult && (
+            <p
+              role={
+                saveMessage.includes("successfully") ? "status" : "alert"
+              }
+              className={`mt-4 text-sm ${
+                saveMessage.includes("successfully")
+                  ? "text-emerald-400"
+                  : "text-red-400"
+              }`}
+            >
+              {saveMessage}
             </p>
           )}
         </div>

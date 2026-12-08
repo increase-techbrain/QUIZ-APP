@@ -153,7 +153,6 @@ export default function QuizSetup({ onStart }: QuizSetupProps) {
           </div>
         </div>
 
-        {/* Difficulty */}
         <div className="mb-10">
           <h2 className="mb-4 text-lg font-semibold">
             Difficulty

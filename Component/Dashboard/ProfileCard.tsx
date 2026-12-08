@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, UserRound } from "lucide-react";
+import {  CheckCircle2, UserRound } from "lucide-react";
 
 interface ProfileCardProps {
   name: string;
@@ -77,7 +77,7 @@ export default function ProfileCard({
         className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm font-semibold text-slate-200 transition hover:border-sky-400/30 hover:bg-sky-400/[0.06]"
       >
         Continue learning
-        <ArrowRight size={16} />
+        
       </Link>
     </section>
   );

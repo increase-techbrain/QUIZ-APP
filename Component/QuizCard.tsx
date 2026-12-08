@@ -1,37 +1,25 @@
 "use client";
 
 import { Question } from "@/app/type/quiz";
-import { useEffect, useState } from "react";
 
 interface QuizCardProps {
   question: Question;
   selectedAnswer: string | null;
+  allowAnswerChange: boolean;
   onAnswer: (answer: string) => void;
 }
 
 export default function QuizCard({
   question,
   selectedAnswer,
+  allowAnswerChange,
   onAnswer,
 }: QuizCardProps) {
-  const [answers, setAnswers] = useState<string[]>([]);
-
-  useEffect(() => {
-    const shuffledAnswers = [
+  const answers =
+    question.answer_options ?? [
       question.correct_answer,
       ...question.incorrect_answers,
     ];
-
-    for (let i = shuffledAnswers.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffledAnswers[i], shuffledAnswers[j]] = [
-        shuffledAnswers[j],
-        shuffledAnswers[i],
-      ];
-    }
-
-    setAnswers(shuffledAnswers);
-  }, [question]);
 
   return (
     <div className="rounded-3xl border border-white/10  bg-white/[0.03] p-6 shadow-2xl sm:p-8 ">
@@ -52,7 +40,7 @@ export default function QuizCard({
               key={answer}
               type="button"
               onClick={() => onAnswer(answer)}
-              disabled={selectedAnswer !== null}
+              disabled={selectedAnswer !== null && !allowAnswerChange}
               className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-200 disabled:cursor-default ${isSelected ? "border-sky-400/50 bg-sky-400/10" : "border-white/[0.08] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"}`}
             >
               <span

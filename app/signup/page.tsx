@@ -36,7 +36,7 @@ export default function SignUpPage() {
       email: email.trim(),
       password,
       options:{
-        emailRedirectTo: `${window.location.origin}/login`,
+        emailRedirectTo: `${window.location.origin}/quiz`,
         data:{
           username: username.trim(),
           display_name: username.trim (),
@@ -58,7 +58,7 @@ export default function SignUpPage() {
       router.replace("/quiz");
     }else{
       setError(
-         "Account created! Check your email to confirm your account, then log in.",
+         "Account created! Confirm your email to continue to quiz setup.",
       
       
       )
