@@ -31,12 +31,17 @@ export default function SignUpPage() {
     }
 
     setLoading (true);
+    const siteUrl =
+      process.env.NODE_ENV === "production"
+        ? "https://quiz-app-com-two.vercel.app"
+        : process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+          window.location.origin;
 
     const {data, error} = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options:{
-        emailRedirectTo: `${window.location.origin}/quiz`,
+        emailRedirectTo: `${siteUrl}/quiz`,
         data:{
           username: username.trim(),
           display_name: username.trim (),
