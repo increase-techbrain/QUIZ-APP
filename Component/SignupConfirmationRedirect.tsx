@@ -45,7 +45,7 @@ export default function SignupConfirmationRedirect() {
       const { data, error } = await supabase.auth.getSession();
 
       if (error) {
-        console.error("Unable to complete email confirmation:", error);
+        console.error("Unable to complete email confirmationnnn:", error);
         return;
       }
 
